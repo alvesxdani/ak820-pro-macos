@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 private enum Page: CaseIterable {
     case effects, keyColors, screen, settings
 
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .effects: "Efeitos"
         case .keyColors: "Cor por tecla"

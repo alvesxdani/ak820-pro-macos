@@ -69,7 +69,7 @@ struct ScreenView: View {
                 if source.originalFrameCount > 30 {
                     Section {
                         Picker("Máximo de quadros", selection: $model.maxFrames) {
-                            ForEach([30, 60, 100, ScreenAnimation.maxFrames], id: \.self) { Text("\($0)").tag($0) }
+                            ForEach([30, 60, 100, ScreenAnimation.maxFrames], id: \.self) { Text(verbatim: "\($0)").tag($0) }
                         }
                     } footer: {
                         Text("Menos quadros enviam mais rápido, com movimento menos suave.")
@@ -110,15 +110,15 @@ struct ScreenView: View {
 
     private var duration: String {
         Duration.seconds(model.estimatedSeconds)
-            .formatted(.units(allowed: [.minutes, .seconds], width: .wide).locale(Locale(identifier: "pt_BR")))
+            .formatted(.units(allowed: [.minutes, .seconds], width: .wide))
     }
 
     private func summary(_ source: SourceImage) -> String {
         let count = source.frames.count
-        let frames = count == 1 ? "Imagem parada"
-            : count == source.originalFrameCount ? "\(count) quadros"
-            : "\(count) de \(source.originalFrameCount) quadros"
-        return "\(frames) · cerca de \(duration)"
+        let frames = count == 1 ? String(localized: "Imagem parada")
+            : count == source.originalFrameCount ? String(localized: "\(count) quadros")
+            : String(localized: "\(count) de \(source.originalFrameCount) quadros")
+        return String(localized: "\(frames) · cerca de \(duration)")
     }
 }
 

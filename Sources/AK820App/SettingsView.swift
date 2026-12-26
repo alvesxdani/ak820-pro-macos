@@ -21,7 +21,7 @@ struct SettingsView: View {
                 }
                 Picker("Tempo de resposta das teclas", selection: $model.settings.responseLevel) {
                     ForEach(Array(KeyboardSettings.responseLevels), id: \.self) { level in
-                        Text("\(level) (\(Self.delays[Int(level) - 1]) ms)").tag(level)
+                        Text(verbatim: "\(level) (\(Self.delays[Int(level) - 1]) ms)").tag(level)
                     }
                 }
             } header: {
@@ -51,7 +51,7 @@ struct SettingsView: View {
 }
 
 private extension SleepTime {
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .never: "Nunca"
         case .oneMinute: "1 minuto"

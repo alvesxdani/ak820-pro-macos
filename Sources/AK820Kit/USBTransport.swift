@@ -23,13 +23,13 @@ public final class USBTransport: Transport {
 
     public func send(_ packet: [UInt8]) throws {
         precondition(packet.count == Packet.size)
-        try checkUSB(IOHIDDeviceSetReport(device, kIOHIDReportTypeFeature, 0, packet, packet.count), "enviar")
+        try checkUSB(IOHIDDeviceSetReport(device, kIOHIDReportTypeFeature, 0, packet, packet.count), String(localized: "enviar"))
     }
 
     public func receive() throws -> [UInt8] {
         var buffer = [UInt8](repeating: 0, count: Packet.size)
         var length = buffer.count
-        try checkUSB(IOHIDDeviceGetReport(device, kIOHIDReportTypeFeature, 0, &buffer, &length), "ler")
+        try checkUSB(IOHIDDeviceGetReport(device, kIOHIDReportTypeFeature, 0, &buffer, &length), String(localized: "ler"))
         return Array(buffer.prefix(length))
     }
 }
@@ -64,7 +64,7 @@ public final class USBDisplayTransport: DisplayTransport {
     public func write(_ block: [UInt8]) throws {
         precondition(block.count == ScreenAnimation.blockSize)
         isAcknowledged = false
-        try checkUSB(IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, 0, block, block.count), "enviar à tela")
+        try checkUSB(IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, 0, block, block.count), String(localized: "enviar à tela"))
         let deadline = Date.now.addingTimeInterval(Self.acknowledgementTimeout)
         while !isAcknowledged {
             guard Date.now < deadline else { throw KeyboardError.noAcknowledgement }
@@ -91,7 +91,7 @@ private struct USBChannel {
         let found = devices(in: manager)
         guard let device = found.first else { throw KeyboardError.notFound }
         guard found.count == 1 else { throw KeyboardError.multipleFound }
-        try checkUSB(IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone)), "abrir")
+        try checkUSB(IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone)), String(localized: "abrir"))
         return (manager, device)
     }
 

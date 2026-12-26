@@ -47,7 +47,7 @@ final class KeyboardSession {
     func write(_ operation: @escaping @Sendable (Keyboard) throws -> Void) async -> WriteStatus {
         switch await perform(operation) {
         case .success: .applied
-        case let .failure(error) where error is CancellationError: .failed("Envio cancelado.")
+        case let .failure(error) where error is CancellationError: .failed(String(localized: "Envio cancelado."))
         case let .failure(error): .failed("\(error)")
         }
     }
@@ -114,7 +114,7 @@ struct ApplyBar: View {
 
 struct WriteStatusText: View {
     let status: WriteStatus
-    let idle: String
+    let idle: LocalizedStringKey
 
     var body: some View {
         message.font(.callout).fixedSize(horizontal: false, vertical: true)

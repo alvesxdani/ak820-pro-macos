@@ -42,7 +42,7 @@ final class SettingsModel {
         do {
             try file.save(applied)
         } catch {
-            status = .failed("Gravado no teclado, mas não foi possível salvar no Mac: \(error.localizedDescription)")
+            status = .failed(String(localized: "Gravado no teclado, mas não foi possível salvar no Mac: \(error.localizedDescription)"))
         }
     }
 }

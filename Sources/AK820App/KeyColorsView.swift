@@ -9,7 +9,7 @@ struct KeyColorsView: View {
         VStack(spacing: 24) {
             KeyboardCanvas(model: model)
             Picker("Brilho", selection: Binding { model.colors.brightness } set: { model.setBrightness($0) }) {
-                ForEach(Array(Lighting.levels), id: \.self) { Text("\($0)").tag($0) }
+                ForEach(Array(Lighting.levels), id: \.self) { Text(verbatim: "\($0)").tag($0) }
             }
             .pickerStyle(.segmented)
             .fixedSize()
@@ -76,7 +76,7 @@ private struct KeyboardCanvas: View {
                     .fill(rgb == .black ? Color(white: 0.2) : rgb.color)
                     .strokeBorder(.white.opacity(0.15))
                     .overlay {
-                        Text(key.label)
+                        Text(verbatim: Bundle.main.localizedString(forKey: key.label, value: nil, table: nil))
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(rgb.isLight ? .black : .white)
                     }

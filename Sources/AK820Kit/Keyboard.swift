@@ -12,21 +12,24 @@ public enum KeyboardError: Error, Equatable, CustomStringConvertible {
     public var description: String {
         switch self {
         case .notFound:
-            "AK820 Pro não encontrado. Conecte pelo cabo USB, com a chave do teclado no modo com fio."
+            String(localized: "AK820 Pro não encontrado. Conecte pelo cabo USB, com a chave do teclado no modo com fio.")
         case .multipleFound:
-            "Há mais de um AK820 conectado. Deixe só um."
+            String(localized: "Há mais de um AK820 conectado. Deixe só um.")
         case let .io(operation, code):
-            "Falha de USB em \(operation) (0x\(String(UInt32(bitPattern: code), radix: 16)))."
+            String(localized: "Falha de USB em \(operation) (0x\(String(UInt32(bitPattern: code), radix: 16))).")
         case let .shortReply(count):
-            "O teclado respondeu \(count) bytes; eram esperados \(Packet.size)."
+            String(localized: "O teclado respondeu \(count) bytes; eram esperados \(Packet.size).")
         case let .refused(command, reply):
-            "O teclado recusou o comando 0x\(String(command, radix: 16)): "
-                + reply.prefix(10).map { String(format: "%02x", $0) }.joined(separator: " ")
+            String(localized: "O teclado recusou o comando 0x\(String(command, radix: 16)): \(Self.hex(reply))")
         case .incompleteReading:
-            "A leitura das luzes veio incompleta."
+            String(localized: "A leitura das luzes veio incompleta.")
         case .noAcknowledgement:
-            "A tela parou de confirmar o recebimento. Confira o cabo e envie de novo."
+            String(localized: "A tela parou de confirmar o recebimento. Confira o cabo e envie de novo.")
         }
+    }
+
+    private static func hex(_ reply: [UInt8]) -> String {
+        reply.prefix(10).map { String(format: "%02x", $0) }.joined(separator: " ")
     }
 }
 

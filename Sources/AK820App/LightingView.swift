@@ -58,11 +58,11 @@ struct LightingView: View {
         }
     }
 
-    private func level(_ title: String, value: Binding<Double>) -> some View {
+    private func level(_ title: LocalizedStringKey, value: Binding<Double>) -> some View {
         LabeledContent(title) {
             HStack {
                 Slider(value: value, in: 0...5, step: 1).labelsHidden().accessibilityLabel(title)
-                Text("\(Int(value.wrappedValue))").monospacedDigit().frame(width: 16)
+                Text(verbatim: "\(Int(value.wrappedValue))").monospacedDigit().frame(width: 16)
             }
             .frame(width: 220)
         }
@@ -70,7 +70,7 @@ struct LightingView: View {
 }
 
 private extension Effect {
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .off: "Desligado"
         case .static: "Fixo"
@@ -97,7 +97,7 @@ private extension Effect {
 }
 
 private extension Direction {
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .left: "Esquerda"
         case .right: "Direita"

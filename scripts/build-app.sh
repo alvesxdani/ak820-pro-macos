@@ -13,6 +13,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/AK820App" "$app/Contents/MacOS/"
 cp Packaging/Info.plist "$app/Contents/"
 cp Packaging/AppIcon.icns Sources/AK820App/Resources/oficial.gif "$app/Contents/Resources/"
+cp -R Packaging/en.lproj Packaging/pt-BR.lproj "$app/Contents/Resources/"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 

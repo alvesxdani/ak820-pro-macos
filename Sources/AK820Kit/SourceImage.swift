@@ -36,7 +36,7 @@ public struct SourceImage: @unchecked Sendable { // CGImage é imutável
 
     public enum LoadError: Error, CustomStringConvertible {
         case unreadable
-        public var description: String { "Não foi possível abrir esse arquivo como imagem." }
+        public var description: String { String(localized: "Não foi possível abrir esse arquivo como imagem.") }
     }
 
     /// Acima de `maxFrames`, escolhe quadros espaçados e soma os tempos dos que ficaram

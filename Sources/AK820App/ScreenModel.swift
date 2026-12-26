@@ -49,7 +49,7 @@ final class ScreenModel {
             case let .success(image):
                 self.url = url
                 source = image
-                fileName = url == Self.officialAnimation ? "Animação do programa oficial" : url.lastPathComponent
+                fileName = url == Self.officialAnimation ? String(localized: "Animação do programa oficial") : url.lastPathComponent
                 if !keepsFraming { framing = Framing() }
             case let .failure(error):
                 status = .failed("\(error)")
@@ -69,7 +69,7 @@ final class ScreenModel {
                                 progress: { value in Task { @MainActor in self.progress = max(self.progress, value) } })
         }
         if case let .failed(message) = result {
-            status = .failed("\(message) A animação do teclado pode ter ficado incompleta; se for o caso, envie outra.")
+            status = .failed(String(localized: "\(message) A animação do teclado pode ter ficado incompleta; se for o caso, envie outra."))
         } else {
             status = result
         }

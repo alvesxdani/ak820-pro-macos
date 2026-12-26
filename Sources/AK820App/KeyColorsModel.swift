@@ -86,7 +86,7 @@ final class KeyColorsModel {
         do {
             try file.save(colors)
         } catch {
-            status = .failed("Não foi possível salvar o desenho no Mac: \(error.localizedDescription)")
+            status = .failed(String(localized: "Não foi possível salvar o desenho no Mac: \(error.localizedDescription)"))
         }
     }
 }

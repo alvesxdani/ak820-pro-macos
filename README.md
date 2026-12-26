@@ -25,11 +25,16 @@ swift test                         # não precisa do teclado
 
 O app só grava no teclado quando você clica em Aplicar, Enviar ou Acertar relógio.
 
+O app existe em inglês e em português do Brasil. Ele usa o primeiro desses dois que aparecer na lista
+de idiomas do macOS, ou inglês se nenhum aparecer. Para trocar só nele, use Ajustes do Sistema > Geral > Idioma e Região > Aplicativos. A linha de comando e o app aberto com
+`swift run` ficam em português.
+
 ## Código
 
 - `Sources/AK820Kit`: protocolo e comunicação USB
 - `Sources/AK820App`: interface em SwiftUI
 - `Sources/ak820`: linha de comando
+- `Packaging/*.lproj`: textos em inglês e português; a chave é o texto em português do código
 - `docs/PROTOCOLO.md`: formato dos pacotes e de onde veio cada informação
 
 `Sources/AK820App/Resources/oficial.gif` pertence à AJAZZ; remova antes de publicar o projeto.
