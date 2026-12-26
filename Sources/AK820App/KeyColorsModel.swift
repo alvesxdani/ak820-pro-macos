@@ -42,6 +42,17 @@ final class KeyColorsModel {
     func clear() { edit { $0.fill(.black) } }
     func setBrightness(_ level: UInt8) { edit { $0.brightness = level } }
 
+    /// Traz para o desenho as cores que estão no teclado; dá para desfazer.
+    func load(_ lights: Lights) {
+        edit { colors in
+            switch lights {
+            case let .uniform(color): colors.fill(color)
+            case let .perKey(shown): for key in KeyLayout.ansi { colors[key] = shown[key] }
+            case .off, .moving: break
+            }
+        }
+    }
+
     func undo() {
         guard let previous = undoStack.popLast() else { return }
         colors = previous
@@ -54,6 +65,7 @@ final class KeyColorsModel {
         status = .applying
         let result = await session.write { try $0.apply(sent) }
         status = result == .applied && colors != sent ? .idle : result
+        if result == .applied { session.lights = Lights(samples: [sent]) }
     }
 
     private func edit(_ change: (inout KeyColors) -> Void) {

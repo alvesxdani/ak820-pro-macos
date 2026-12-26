@@ -7,6 +7,7 @@ public enum KeyboardError: Error, Equatable, CustomStringConvertible {
     case shortReply(Int)
     case refused(command: UInt8, reply: [UInt8])
     case noAcknowledgement
+    case incompleteReading
 
     public var description: String {
         switch self {
@@ -21,6 +22,8 @@ public enum KeyboardError: Error, Equatable, CustomStringConvertible {
         case let .refused(command, reply):
             "O teclado recusou o comando 0x\(String(command, radix: 16)): "
                 + reply.prefix(10).map { String(format: "%02x", $0) }.joined(separator: " ")
+        case .incompleteReading:
+            "A leitura das luzes veio incompleta."
         case .noAcknowledgement:
             "A tela parou de confirmar o recebimento. Confira o cabo e envie de novo."
         }
@@ -56,6 +59,32 @@ public struct Keyboard {
     /// Grava o efeito no teclado. Fica salvo na flash: chame só por ação explícita do usuário.
     public func apply(_ lighting: Lighting) throws {
         try transaction(.lighting, value: 1, data: [Packet.lighting(lighting)])
+    }
+
+    /// Cores que os LEDs mostram neste instante. Não grava nada; é a mesma sequência
+    /// que o driver oficial repete enquanto está aberto.
+    public func readColors() throws -> KeyColors {
+        try perform(.readColors, value: 9)
+        var bank: [UInt8] = []
+        for _ in 0..<9 {
+            pause(.milliseconds(3))
+            bank += try transport.receive()
+        }
+        try perform(.commit)
+        guard let colors = Packet.parseColors(bank) else { throw KeyboardError.incompleteReading }
+        return colors
+    }
+
+    /// Observa os LEDs por um instante para saber se estão apagados, parados ou em movimento.
+    public func readLights() throws -> Lights {
+        var samples: [KeyColors] = []
+        // Tudo preto pode ser só o intervalo de um efeito que pulsa, então insiste mais.
+        while samples.count < (samples.allSatisfy(\.isBlack) ? 5 : 3) {
+            if !samples.isEmpty { pause(.milliseconds(250)) }
+            samples.append(try readColors())
+            if Lights(samples: samples) == .moving { break }
+        }
+        return Lights(samples: samples)
     }
 
     /// Grava as cores por tecla e ativa o modo que as mostra. Também fica salvo na flash.

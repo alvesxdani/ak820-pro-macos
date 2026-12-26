@@ -21,6 +21,9 @@ struct KeyColorsView: View {
                 Button("Desfazer") { model.undo() }
                     .keyboardShortcut("z")
                     .disabled(!model.canUndo)
+                Button("Ler do teclado") { session.lights.map(model.load) }
+                    .disabled(!canLoad)
+                    .help("Traz para o desenho as cores acesas agora no teclado")
                 Button("Preencher tudo") { model.fill() }
                 Button("Limpar") { model.clear() }
             }
@@ -39,6 +42,15 @@ struct KeyColorsView: View {
 
             Divider()
             ApplyBar(session: session, status: model.status) { await model.apply(using: session) }
+        }
+    }
+}
+
+extension KeyColorsView {
+    private var canLoad: Bool {
+        switch session.lights {
+        case .uniform, .perKey: true
+        case .off, .moving, nil: false
         }
     }
 }

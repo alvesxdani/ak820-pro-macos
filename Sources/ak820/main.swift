@@ -5,6 +5,7 @@ let usage = """
 Uso:
   ak820 info                      detecta o teclado, sem enviar nada
   ak820 bateria                   consulta a bateria
+  ak820 luzes                     mostra o que as luzes estão exibindo, sem gravar nada
   ak820 relogio                   acerta o relógio do teclado pela hora do Mac
   ak820 luz <efeito> [opções]     grava um efeito de luz no teclado
 
@@ -74,6 +75,13 @@ do {
             print("Bateria: \(reply[3])%")
         } else {
             print("O teclado não informou uma porcentagem (resposta: \(bytes)).")
+        }
+    case "luzes":
+        switch try Keyboard(transport: USBTransport()).readLights() {
+        case .off: print("Apagadas.")
+        case let .uniform(c): print(String(format: "Cor fixa: %02x%02x%02x", c.red, c.green, c.blue))
+        case .perKey: print("Cor por tecla.")
+        case .moving: print("Efeito em movimento.")
         }
     case "relogio":
         try Keyboard(transport: USBTransport()).setClock()

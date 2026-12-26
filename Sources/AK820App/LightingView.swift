@@ -9,6 +9,7 @@ struct LightingView: View {
         VStack(spacing: 0) {
             Form {
                 Section("Iluminação") {
+                    LabeledContent("No teclado agora") { currentLights }
                     Toggle("Luzes do teclado", isOn: $model.isOn)
                     if model.isOn {
                         Picker("Efeito", selection: $model.effect) {
@@ -38,8 +39,25 @@ struct LightingView: View {
             Divider()
             ApplyBar(session: session, status: model.status) { await model.apply(using: session) }
         }
+        .onChange(of: session.lights, initial: true) {
+            if let lights = session.lights { model.sync(with: lights) }
+        }
         .onChange(of: model.lighting) {
             if model.status != .applying { model.status = .idle }
+        }
+    }
+
+    @ViewBuilder private var currentLights: some View {
+        switch session.lights {
+        case nil: Text(session.isBusy ? "Lendo…" : "Sem leitura")
+        case .off: Text("Apagado")
+        case let .uniform(color):
+            HStack {
+                Text("Cor fixa")
+                RoundedRectangle(cornerRadius: 4).fill(color.color).strokeBorder(.secondary).frame(width: 28, height: 16)
+            }
+        case .perKey: Text("Cor por tecla")
+        case .moving: Text("Efeito em movimento")
         }
     }
 

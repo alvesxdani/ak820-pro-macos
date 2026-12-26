@@ -12,34 +12,58 @@ enum WriteStatus: Equatable {
 final class KeyboardSession {
     private(set) var isConnected = false
     private(set) var isBusy = false
+    /// Verdadeiro depois da primeira leitura, ou logo de cara se não houver teclado.
+    private(set) var isReady = false
 
     var canWrite: Bool { isConnected && !isBusy }
 
+    /// O que as luzes mostram no teclado; nil enquanto não houver leitura.
+    var lights: Lights?
+
     func watchConnection() async {
         while !Task.isCancelled {
+            let wasConnected = isConnected
             isConnected = USBTransport.isConnected()
+            if !isConnected { lights = nil }
+            if isConnected && !wasConnected { await refreshLights() }
+            isReady = true
             try? await Task.sleep(for: .seconds(2))
         }
     }
 
+    /// Se o teclado não responder, a tela de carregamento não pode prender o app.
+    func limitLoading() async {
+        try? await Task.sleep(for: .seconds(6))
+        isReady = true
+    }
+
+    /// Lê as luzes do teclado, sem gravar nada.
+    func refreshLights() async {
+        guard canWrite else { return }
+        lights = try? await perform { try $0.readLights() }.get()
+    }
+
     /// Único caminho do app que grava no teclado.
     func write(_ operation: @escaping @Sendable (Keyboard) throws -> Void) async -> WriteStatus {
+        switch await perform(operation) {
+        case .success: .applied
+        case let .failure(error) where error is CancellationError: .failed("Envio cancelado.")
+        case let .failure(error): .failed("\(error)")
+        }
+    }
+
+    private func perform<Value: Sendable>(
+        _ operation: @escaping @Sendable (Keyboard) throws -> Value
+    ) async -> Result<Value, any Error> {
         isBusy = true
         defer { isBusy = false }
         // Impede o Mac de dormir ou pausar o app no meio de um envio longo.
-        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Gravando no teclado")
+        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Falando com o teclado")
         defer { ProcessInfo.processInfo.endActivity(activity) }
         // A comunicação USB bloqueia, por isso roda numa thread própria.
         return await withCheckedContinuation { continuation in
             Thread.detachNewThread {
-                do {
-                    try operation(Keyboard(transport: USBTransport()))
-                    continuation.resume(returning: .applied)
-                } catch is CancellationError {
-                    continuation.resume(returning: .failed("Envio cancelado."))
-                } catch {
-                    continuation.resume(returning: .failed("\(error)"))
-                }
+                continuation.resume(returning: Result { try operation(Keyboard(transport: USBTransport())) })
             }
         }
     }

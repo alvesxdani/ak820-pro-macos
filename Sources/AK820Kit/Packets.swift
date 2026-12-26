@@ -13,6 +13,7 @@ public enum Packet {
         case clock = 0x28
         case image = 0x72
         case finish = 0xF0
+        case readColors = 0xF5
     }
 
     public static func control(_ command: Command, subcommand: UInt8 = 0, value: UInt16 = 0) -> [UInt8] {
@@ -63,6 +64,19 @@ public enum Packet {
         bank[574] = 0xAA
         bank[575] = 0x55
         return stride(from: 0, to: bank.count, by: size).map { Array(bank[$0 ..< $0 + size]) }
+    }
+
+    /// Interpreta o banco lido do teclado. Devolve nil se algum LED vier fora de ordem,
+    /// sinal de leitura incompleta.
+    public static func parseColors(_ bank: [UInt8]) -> KeyColors? {
+        guard bank.count == 9 * size else { return nil }
+        var colors = KeyColors()
+        for key in KeyLayout.ansi {
+            let entry = bank[key.led * 4 ..< key.led * 4 + 4].map { $0 }
+            guard entry[0] == UInt8(key.led) else { return nil }
+            colors[key] = RGB(red: entry[1], green: entry[2], blue: entry[3])
+        }
+        return colors
     }
 
     public static func batteryQuery() -> [UInt8] {

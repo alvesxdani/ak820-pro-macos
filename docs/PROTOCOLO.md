@@ -37,7 +37,18 @@ Duas sessões completas (START … COMMIT, FINISH):
    576 bytes com `[led, R, G, B]` na posição led × 4 e `AA 55` no final.
 
 Os índices de LED estão em `KeyLayout.swift`, extraídos do layout ANSI oficial.
-Origem: funções em `0x44B900` e `0x44BA10`. Não há leitura confiável das cores gravadas.
+Origem: funções em `0x44B900` e `0x44BA10`.
+
+## Ler as cores atuais
+
+1. `04 F5` com byte 8 = 9; a resposta traz `01` no byte 3.
+2. Nove leituras de 64 bytes, com 3 ms antes de cada uma. Formam o mesmo banco
+   `[led, R, G, B]` da gravação, com a cor que cada LED mostra naquele instante.
+3. `04 02`.
+
+Testado em hardware com as luzes apagadas (144 índices em ordem, cor zero) e acesas, pelo app.
+O driver repete essa leitura enquanto está aberto. Origem: funções em `0x42AEE0` e
+`0x44F3A0`. Não encontramos comando para ler o nome do efeito, a suspensão ou o tempo de resposta.
 
 ## Bateria
 
