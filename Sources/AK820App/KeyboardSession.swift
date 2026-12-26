@@ -69,23 +69,46 @@ final class KeyboardSession {
     }
 }
 
-/// Rodapé das abas: situação da gravação e botão Aplicar.
+/// Barra de vidro flutuante no rodapé das páginas; o conteúdo rola por baixo dela.
+struct FloatingBar<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(spacing: 12) { content }
+            .padding(.leading, 18)
+            .padding([.vertical, .trailing], 8)
+            .frame(minHeight: 48)
+            .glassEffect(.regular, in: .capsule)
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
+    }
+}
+
+extension View {
+    /// Botão principal da barra. Preenchido em vez de vidro: vidro sobre vidro perde o contraste.
+    func primaryAction() -> some View {
+        buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large)
+    }
+}
+
+/// Situação da gravação e botão Aplicar.
 struct ApplyBar: View {
     let session: KeyboardSession
     let status: WriteStatus
     let apply: () async -> Void
 
     var body: some View {
-        HStack {
+        FloatingBar {
             WriteStatusText(status: status,
                             idle: session.isConnected ? "Nada é gravado até você clicar em Aplicar."
                                                       : "Conecte o teclado pelo cabo USB.")
             Spacer()
             Button("Aplicar") { Task { await apply() } }
                 .keyboardShortcut(.defaultAction)
+                .primaryAction()
                 .disabled(!session.canWrite)
         }
-        .padding()
     }
 }
 

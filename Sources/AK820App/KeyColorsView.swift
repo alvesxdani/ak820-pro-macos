@@ -3,45 +3,50 @@ import SwiftUI
 
 struct KeyColorsView: View {
     let session: KeyboardSession
-    @State private var model = KeyColorsModel()
+    @Bindable var model: KeyColorsModel
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 16) {
-                Picker("Ferramenta", selection: $model.isErasing) {
-                    Text("Pintar").tag(false)
-                    Text("Apagar").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-                ColorPicker("Cor", selection: $model.brush, supportsOpacity: false)
-                    .disabled(model.isErasing)
-                Spacer()
-                Button("Desfazer") { model.undo() }
-                    .keyboardShortcut("z")
-                    .disabled(!model.canUndo)
-                Button("Ler do teclado") { session.lights.map(model.load) }
-                    .disabled(!canLoad)
-                    .help("Traz para o desenho as cores acesas agora no teclado")
-                Button("Preencher tudo") { model.fill() }
-                Button("Limpar") { model.clear() }
-            }
-            .padding()
-
-            Spacer(minLength: 0)
+        VStack(spacing: 24) {
             KeyboardCanvas(model: model)
-            Spacer(minLength: 0)
-
             Picker("Brilho", selection: Binding { model.colors.brightness } set: { model.setBrightness($0) }) {
                 ForEach(Array(Lighting.levels), id: \.self) { Text("\($0)").tag($0) }
             }
             .pickerStyle(.segmented)
             .fixedSize()
-            .padding()
-
-            Divider()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaBar(edge: .bottom) {
             ApplyBar(session: session, status: model.status) { await model.apply(using: session) }
+        }
+        .toolbar { tools }
+    }
+
+    @ToolbarContentBuilder private var tools: some ToolbarContent {
+        ToolbarItemGroup {
+            Picker("Ferramenta", selection: $model.isErasing) {
+                Label("Pintar", systemImage: "paintbrush.pointed").tag(false)
+                Label("Apagar", systemImage: "eraser").tag(true)
+            }
+            .pickerStyle(.segmented)
+            ColorPicker("Cor", selection: $model.brush, supportsOpacity: false)
+                .labelsHidden()
+                .disabled(model.isErasing)
+                .help("Cor do pincel")
+        }
+        ToolbarSpacer(.fixed)
+        ToolbarItem {
+            Button("Desfazer", systemImage: "arrow.uturn.backward") { model.undo() }
+                .keyboardShortcut("z")
+                .disabled(!model.canUndo)
+                .help("Desfazer")
+        }
+        ToolbarSpacer(.fixed)
+        ToolbarItemGroup {
+            Button("Ler do teclado") { session.lights.map(model.load) }
+                .disabled(!canLoad)
+                .help("Traz para o desenho as cores acesas agora no teclado")
+            Button("Preencher tudo") { model.fill() }
+            Button("Limpar") { model.clear() }
         }
     }
 }
@@ -67,7 +72,7 @@ private struct KeyboardCanvas: View {
             ForEach(KeyLayout.ansi) { key in
                 let rect = Self.rect(key)
                 let rgb = model.colors[key]
-                RoundedRectangle(cornerRadius: 5)
+                RoundedRectangle(cornerRadius: 7)
                     .fill(rgb == .black ? Color(white: 0.2) : rgb.color)
                     .strokeBorder(.white.opacity(0.15))
                     .overlay {
@@ -84,7 +89,7 @@ private struct KeyboardCanvas: View {
         }
         .frame(width: Double(KeyLayout.width) * Self.scale + Self.margin * 2,
                height: Double(KeyLayout.height) * Self.scale + Self.margin * 2, alignment: .topLeading)
-        .background(Color(white: 0.1), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color(white: 0.1), in: RoundedRectangle(cornerRadius: 18))
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 0)
             .onChanged { drag in

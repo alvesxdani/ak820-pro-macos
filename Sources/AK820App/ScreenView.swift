@@ -4,30 +4,35 @@ import UniformTypeIdentifiers
 
 struct ScreenView: View {
     let session: KeyboardSession
-    @State private var model = ScreenModel()
+    @Bindable var model: ScreenModel
     @State private var isChoosing = false
     @State private var isConfirming = false
 
     private var isSending: Bool { model.status == .applying }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 28) {
-                VStack(spacing: 8) {
-                    ScreenPreview(model: model)
-                    Text(model.source == nil ? "Arraste uma imagem ou GIF para cá."
-                                             : "Arraste a imagem para ajustar o corte.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-                controls
+        HStack(alignment: .top, spacing: 0) {
+            VStack(spacing: 10) {
+                ScreenPreview(model: model)
+                Text(model.source == nil ? "Arraste uma imagem ou GIF para cá."
+                                         : "Arraste a imagem para ajustar o corte.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
-            .disabled(isSending)
-            .padding(24)
-            .frame(maxHeight: .infinity, alignment: .top)
-
-            Divider()
-            footer
+            .padding([.leading, .top], 24)
+            controls
+        }
+        .disabled(isSending)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .safeAreaBar(edge: .bottom) { footer }
+        .toolbar {
+            ToolbarItemGroup {
+                if model.isLoading { ProgressView().controlSize(.small) }
+                Button("Usar a oficial") { model.load(ScreenModel.officialAnimation) }
+                    .help("Abre a animação que vem no programa oficial")
+                Button("Escolher arquivo…", systemImage: "photo.badge.plus") { isChoosing = true }
+                    .labelStyle(.titleAndIcon)
+            }
         }
         .contentShape(Rectangle())
         .dropDestination(for: URL.self) { urls, _ in
@@ -46,49 +51,50 @@ struct ScreenView: View {
     }
 
     private var controls: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Button("Escolher arquivo…") { isChoosing = true }
-                Button("Usar a oficial") { model.load(ScreenModel.officialAnimation) }
-                    .help("Abre a animação que vem no programa oficial")
-                if model.isLoading { ProgressView().controlSize(.small) }
-            }
+        Form {
             if let source = model.source {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(model.fileName).font(.headline).lineLimit(1).truncationMode(.middle)
-                    Text(summary(source)).font(.callout).foregroundStyle(.secondary)
+                Section {
+                    LabeledContent("Arquivo") { Text(model.fileName).lineLimit(1).truncationMode(.middle) }
+                    LabeledContent("Envio", value: summary(source))
                 }
-                Picker("Enquadramento", selection: $model.framing.fills) {
-                    Text("Preencher").tag(true)
-                    Text("Imagem inteira").tag(false)
-                }
-                .pickerStyle(.segmented)
-                .fixedSize()
-                HStack {
-                    Text("Zoom")
-                    Slider(value: $model.framing.zoom, in: 1...4).labelsHidden().accessibilityLabel("Zoom")
+                Section {
+                    Picker("Enquadramento", selection: $model.framing.fills) {
+                        Text("Preencher").tag(true)
+                        Text("Imagem inteira").tag(false)
+                    }
+                    LabeledContent("Zoom") {
+                        Slider(value: $model.framing.zoom, in: 1...4).labelsHidden().accessibilityLabel("Zoom")
+                    }
                 }
                 if source.originalFrameCount > 30 {
-                    Picker("Máximo de quadros", selection: $model.maxFrames) {
-                        ForEach([30, 60, 100, ScreenAnimation.maxFrames], id: \.self) { Text("\($0)").tag($0) }
+                    Section {
+                        Picker("Máximo de quadros", selection: $model.maxFrames) {
+                            ForEach([30, 60, 100, ScreenAnimation.maxFrames], id: \.self) { Text("\($0)").tag($0) }
+                        }
+                    } footer: {
+                        Text("Menos quadros enviam mais rápido, com movimento menos suave.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
                     }
-                    .fixedSize()
-                    Text("Menos quadros enviam mais rápido, com movimento menos suave.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                }
+            } else {
+                Section {
+                    Text("Escolha uma imagem ou um GIF para começar.").foregroundStyle(.secondary)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .formStyle(.grouped)
     }
 
     private var footer: some View {
-        HStack(spacing: 12) {
+        FloatingBar {
             if isSending {
                 ProgressView(value: model.progress) {
                     Text("Enviando… não tire o cabo nem feche o app.").font(.callout)
                 }
                 Button("Cancelar") { model.cancel() }
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
             } else {
                 WriteStatusText(status: model.status,
                                 idle: session.isConnected ? "Nada é gravado até você clicar em Enviar."
@@ -96,10 +102,10 @@ struct ScreenView: View {
                 Spacer()
                 Button("Enviar") { isConfirming = true }
                     .keyboardShortcut(.defaultAction)
+                    .primaryAction()
                     .disabled(!session.canWrite || model.source == nil || model.isLoading)
             }
         }
-        .padding()
     }
 
     private var duration: String {
@@ -112,7 +118,7 @@ struct ScreenView: View {
         let frames = count == 1 ? "Imagem parada"
             : count == source.originalFrameCount ? "\(count) quadros"
             : "\(count) de \(source.originalFrameCount) quadros"
-        return "\(frames) · envio de cerca de \(duration)"
+        return "\(frames) · cerca de \(duration)"
     }
 }
 
@@ -139,7 +145,7 @@ private struct ScreenPreview: View {
                 Image(systemName: "photo.badge.plus").font(.system(size: 40)).foregroundStyle(.gray)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 24))
         .contentShape(Rectangle())
         .gesture(DragGesture()
             .onChanged { drag in move(by: drag.translation) }

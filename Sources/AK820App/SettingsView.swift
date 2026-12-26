@@ -3,50 +3,45 @@ import SwiftUI
 
 struct SettingsView: View {
     let session: KeyboardSession
-    @State private var model = SettingsModel()
+    @Bindable var model: SettingsModel
 
     var body: some View {
-        VStack(spacing: 0) {
-            Form {
-                Section("Relógio") {
-                    HStack {
-                        WriteStatusText(status: model.clockStatus, idle: "Envia a data e a hora do Mac para a tela.")
-                        Spacer()
-                        Button("Acertar relógio") { Task { await model.setClock(using: session) } }
-                            .disabled(!session.canWrite)
-                    }
-                }
-                Section {
-                    Picker("Suspender após", selection: $model.settings.sleep) {
-                        ForEach(SleepTime.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    Picker("Tempo de resposta das teclas", selection: $model.settings.responseLevel) {
-                        ForEach(Array(KeyboardSettings.responseLevels), id: \.self) { level in
-                            Text("\(level) (\(Self.delays[Int(level) - 1]) ms)").tag(level)
-                        }
-                    }
-                } header: {
-                    Text("Teclado")
-                } footer: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Níveis baixos respondem mais rápido, mas podem duplicar toques. Tempos aproximados pelo cabo.")
-                        if !model.isKnown {
-                            Label("O teclado não informa os valores atuais; estes são os padrões do programa oficial. Aplicar grava os dois de uma vez.",
-                                  systemImage: "exclamationmark.triangle")
-                        }
-                    }
-                    .font(.callout)
-                    .multilineTextAlignment(.leading)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        Form {
+            Section("Relógio") {
+                HStack {
+                    WriteStatusText(status: model.clockStatus, idle: "Envia a data e a hora do Mac para a tela.")
+                    Spacer()
+                    Button("Acertar relógio") { Task { await model.setClock(using: session) } }
+                        .disabled(!session.canWrite)
                 }
             }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
-            .frame(maxWidth: 540)
-            .frame(maxWidth: .infinity)
-
-            Divider()
+            Section {
+                Picker("Suspender após", selection: $model.settings.sleep) {
+                    ForEach(SleepTime.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                Picker("Tempo de resposta das teclas", selection: $model.settings.responseLevel) {
+                    ForEach(Array(KeyboardSettings.responseLevels), id: \.self) { level in
+                        Text("\(level) (\(Self.delays[Int(level) - 1]) ms)").tag(level)
+                    }
+                }
+            } header: {
+                Text("Teclado")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Níveis baixos respondem mais rápido, mas podem duplicar toques. Tempos aproximados pelo cabo.")
+                    if !model.isKnown {
+                        Label("O teclado não informa os valores atuais; estes são os padrões do programa oficial. Aplicar grava os dois de uma vez.",
+                              systemImage: "exclamationmark.triangle")
+                    }
+                }
+                .font(.callout)
+                .multilineTextAlignment(.leading)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .formStyle(.grouped)
+        .safeAreaBar(edge: .bottom) {
             ApplyBar(session: session, status: model.status) { await model.apply(using: session) }
         }
     }

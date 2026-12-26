@@ -1,9 +1,9 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 import PackageDescription
 
 let package = Package(
     name: "ak820-pro-macos",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v26)],
     products: [
         .library(name: "AK820Kit", targets: ["AK820Kit"]),
         .executable(name: "ak820", targets: ["ak820"]),

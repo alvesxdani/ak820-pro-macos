@@ -9,7 +9,8 @@ struct AK820App: App {
         Window("AK820 Pro", id: "main") {
             MainView()
         }
-        .windowResizability(.contentSize)
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 1040, height: 640)
     }
 }
 
@@ -23,8 +24,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
+private enum Page: CaseIterable {
+    case effects, keyColors, screen, settings
+
+    var title: String {
+        switch self {
+        case .effects: "Efeitos"
+        case .keyColors: "Cor por tecla"
+        case .screen: "Tela"
+        case .settings: "Ajustes"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .effects: "lightbulb.max"
+        case .keyColors: "paintpalette"
+        case .screen: "photo.on.rectangle"
+        case .settings: "gearshape"
+        }
+    }
+}
+
 private struct MainView: View {
+    // Os modelos ficam aqui para trocar de página não descartar edições nem envios em andamento.
     @State private var session = KeyboardSession()
+    @State private var lighting = LightingModel()
+    @State private var keyColors = KeyColorsModel()
+    @State private var screen = ScreenModel()
+    @State private var settings = SettingsModel()
+    @State private var page = Page.effects
 
     var body: some View {
         ZStack {
@@ -35,7 +64,7 @@ private struct MainView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: session.isReady)
-        .frame(width: 820, height: 560)
+        .frame(minWidth: 1000, minHeight: 580)
         .task { await session.watchConnection() }
         .task { await session.limitLoading() }
         // As luzes podem ter mudado pelos atalhos do próprio teclado.
@@ -45,20 +74,33 @@ private struct MainView: View {
     }
 
     private var content: some View {
-        VStack(spacing: 0) {
-            Label(session.isConnected ? "Conectado por USB" : "Desconectado",
-                  systemImage: session.isConnected ? "checkmark.circle.fill" : "cable.connector.slash")
-                .foregroundStyle(session.isConnected ? .green : .secondary)
-                .font(.callout)
-                .padding(.vertical, 10)
-            TabView {
-                LightingView(session: session).tabItem { Text("Efeitos") }
-                KeyColorsView(session: session).tabItem { Text("Cor por tecla") }
-                ScreenView(session: session).tabItem { Text("Tela") }
-                SettingsView(session: session).tabItem { Text("Ajustes") }
+        NavigationSplitView {
+            List(Page.allCases, id: \.self, selection: $page) { page in
+                Label(page.title, systemImage: page.icon)
             }
-            .padding([.horizontal, .bottom])
+            .navigationSplitViewColumnWidth(200)
+            .safeAreaInset(edge: .bottom) { connection }
+        } detail: {
+            detail.navigationTitle(page.title)
         }
+    }
+
+    @ViewBuilder private var detail: some View {
+        switch page {
+        case .effects: LightingView(session: session, model: lighting)
+        case .keyColors: KeyColorsView(session: session, model: keyColors)
+        case .screen: ScreenView(session: session, model: screen)
+        case .settings: SettingsView(session: session, model: settings)
+        }
+    }
+
+    private var connection: some View {
+        Label(session.isConnected ? "Conectado por USB" : "Desconectado",
+              systemImage: session.isConnected ? "checkmark.circle.fill" : "cable.connector.slash")
+            .foregroundStyle(session.isConnected ? .green : .secondary)
+            .font(.callout)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
     }
 }
 

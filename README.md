@@ -14,7 +14,7 @@ não existem. Atualização de firmware não será implementada.
 
 ## Usar
 
-Requer macOS 14 ou mais novo e o Xcode.
+Requer macOS 26 ou mais novo e o Xcode.
 
 ```sh
 ./scripts/build-app.sh --install   # monta e copia para /Applications
