@@ -1,0 +1,100 @@
+/// Tecla do layout ANSI. Medidas em pontos do layout do driver oficial (V1.0.0.5).
+public struct Key: Identifiable, Equatable, Sendable {
+    public static let height = 28
+
+    /// Índice do LED no firmware (começa em 1, com saltos).
+    public let led: Int
+    public let label: String
+    public let x, y, width: Int
+
+    public var id: Int { led }
+}
+
+public enum KeyLayout {
+    public static let width = 610
+    public static let height = 236
+
+    public static let ansi: [Key] = [
+        Key(led: 1, label: "Esc", x: 0, y: 0, width: 28),
+        Key(led: 2, label: "F1", x: 46, y: 0, width: 28),
+        Key(led: 3, label: "F2", x: 84, y: 0, width: 28),
+        Key(led: 4, label: "F3", x: 122, y: 0, width: 28),
+        Key(led: 5, label: "F4", x: 160, y: 0, width: 28),
+        Key(led: 6, label: "F5", x: 207, y: 0, width: 28),
+        Key(led: 7, label: "F6", x: 244, y: 0, width: 28),
+        Key(led: 8, label: "F7", x: 282, y: 0, width: 28),
+        Key(led: 9, label: "F8", x: 320, y: 0, width: 28),
+        Key(led: 10, label: "F9", x: 367, y: 0, width: 28),
+        Key(led: 11, label: "F10", x: 405, y: 0, width: 28),
+        Key(led: 12, label: "F11", x: 443, y: 0, width: 28),
+        Key(led: 13, label: "F12", x: 481, y: 0, width: 28),
+        Key(led: 119, label: "Del", x: 528, y: 0, width: 28),
+        Key(led: 19, label: "`", x: 0, y: 47, width: 28),
+        Key(led: 20, label: "1", x: 37, y: 47, width: 28),
+        Key(led: 21, label: "2", x: 75, y: 47, width: 28),
+        Key(led: 22, label: "3", x: 113, y: 47, width: 28),
+        Key(led: 23, label: "4", x: 151, y: 47, width: 28),
+        Key(led: 24, label: "5", x: 188, y: 47, width: 28),
+        Key(led: 25, label: "6", x: 226, y: 47, width: 28),
+        Key(led: 26, label: "7", x: 264, y: 47, width: 28),
+        Key(led: 27, label: "8", x: 302, y: 47, width: 28),
+        Key(led: 28, label: "9", x: 339, y: 47, width: 28),
+        Key(led: 29, label: "0", x: 377, y: 47, width: 28),
+        Key(led: 30, label: "-", x: 415, y: 47, width: 28),
+        Key(led: 31, label: "=", x: 452, y: 47, width: 28),
+        Key(led: 103, label: "⌫", x: 490, y: 47, width: 66),
+        Key(led: 117, label: "Home", x: 582, y: 47, width: 28),
+        Key(led: 37, label: "Tab", x: 0, y: 86, width: 46),
+        Key(led: 38, label: "Q", x: 56, y: 86, width: 28),
+        Key(led: 39, label: "W", x: 94, y: 86, width: 28),
+        Key(led: 40, label: "E", x: 132, y: 86, width: 28),
+        Key(led: 41, label: "R", x: 170, y: 86, width: 28),
+        Key(led: 42, label: "T", x: 207, y: 86, width: 28),
+        Key(led: 43, label: "Y", x: 245, y: 86, width: 28),
+        Key(led: 44, label: "U", x: 283, y: 86, width: 28),
+        Key(led: 45, label: "I", x: 321, y: 86, width: 28),
+        Key(led: 46, label: "O", x: 358, y: 86, width: 28),
+        Key(led: 47, label: "P", x: 396, y: 86, width: 28),
+        Key(led: 48, label: "[", x: 434, y: 86, width: 28),
+        Key(led: 49, label: "]", x: 471, y: 86, width: 28),
+        Key(led: 67, label: "\\", x: 509, y: 86, width: 47),
+        Key(led: 118, label: "PgUp", x: 582, y: 86, width: 28),
+        Key(led: 55, label: "Caps", x: 0, y: 123, width: 55),
+        Key(led: 56, label: "A", x: 65, y: 123, width: 28),
+        Key(led: 57, label: "S", x: 103, y: 123, width: 28),
+        Key(led: 58, label: "D", x: 141, y: 123, width: 28),
+        Key(led: 59, label: "F", x: 179, y: 123, width: 28),
+        Key(led: 60, label: "G", x: 217, y: 123, width: 28),
+        Key(led: 61, label: "H", x: 255, y: 123, width: 28),
+        Key(led: 62, label: "J", x: 292, y: 123, width: 28),
+        Key(led: 63, label: "K", x: 330, y: 123, width: 28),
+        Key(led: 64, label: "L", x: 367, y: 123, width: 28),
+        Key(led: 65, label: ";", x: 405, y: 123, width: 28),
+        Key(led: 66, label: "'", x: 443, y: 123, width: 28),
+        Key(led: 85, label: "Enter", x: 481, y: 123, width: 75),
+        Key(led: 121, label: "PgDn", x: 582, y: 123, width: 28),
+        Key(led: 73, label: "Shift", x: 0, y: 161, width: 75),
+        Key(led: 74, label: "Z", x: 84, y: 161, width: 28),
+        Key(led: 75, label: "X", x: 122, y: 161, width: 28),
+        Key(led: 76, label: "C", x: 160, y: 161, width: 28),
+        Key(led: 77, label: "V", x: 197, y: 161, width: 28),
+        Key(led: 78, label: "B", x: 235, y: 161, width: 28),
+        Key(led: 79, label: "N", x: 273, y: 161, width: 28),
+        Key(led: 80, label: "M", x: 311, y: 161, width: 28),
+        Key(led: 81, label: ",", x: 348, y: 161, width: 28),
+        Key(led: 82, label: ".", x: 386, y: 161, width: 28),
+        Key(led: 83, label: "/", x: 424, y: 161, width: 28),
+        Key(led: 84, label: "Shift", x: 462, y: 161, width: 55),
+        Key(led: 101, label: "↑", x: 536, y: 170, width: 28),
+        Key(led: 91, label: "Ctrl", x: 0, y: 199, width: 37),
+        Key(led: 92, label: "Win", x: 47, y: 199, width: 37),
+        Key(led: 93, label: "Alt", x: 94, y: 199, width: 37),
+        Key(led: 94, label: "Espaço", x: 141, y: 199, width: 225),
+        Key(led: 95, label: "Alt", x: 377, y: 199, width: 28),
+        Key(led: 96, label: "Fn", x: 415, y: 199, width: 28),
+        Key(led: 98, label: "Ctrl", x: 453, y: 199, width: 28),
+        Key(led: 99, label: "←", x: 499, y: 208, width: 28),
+        Key(led: 100, label: "↓", x: 536, y: 208, width: 28),
+        Key(led: 102, label: "→", x: 574, y: 208, width: 28),
+    ]
+}

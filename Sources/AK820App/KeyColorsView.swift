@@ -1,0 +1,107 @@
+import AK820Kit
+import SwiftUI
+
+struct KeyColorsView: View {
+    let session: KeyboardSession
+    @State private var model = KeyColorsModel()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 16) {
+                Picker("Ferramenta", selection: $model.isErasing) {
+                    Text("Pintar").tag(false)
+                    Text("Apagar").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                ColorPicker("Cor", selection: $model.brush, supportsOpacity: false)
+                    .disabled(model.isErasing)
+                Spacer()
+                Button("Desfazer") { model.undo() }
+                    .keyboardShortcut("z")
+                    .disabled(!model.canUndo)
+                Button("Preencher tudo") { model.fill() }
+                Button("Limpar") { model.clear() }
+            }
+            .padding()
+
+            Spacer(minLength: 0)
+            KeyboardCanvas(model: model)
+            Spacer(minLength: 0)
+
+            Picker("Brilho", selection: Binding { model.colors.brightness } set: { model.setBrightness($0) }) {
+                ForEach(Array(Lighting.levels), id: \.self) { Text("\($0)").tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            .padding()
+
+            Divider()
+            ApplyBar(session: session, status: model.status) { await model.apply(using: session) }
+        }
+    }
+}
+
+private struct KeyboardCanvas: View {
+    let model: KeyColorsModel
+    @State private var lastPoint: CGPoint?
+
+    private static let scale = 1.2
+    private static let margin = 14.0
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(KeyLayout.ansi) { key in
+                let rect = Self.rect(key)
+                let rgb = model.colors[key]
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(rgb == .black ? Color(white: 0.2) : rgb.color)
+                    .strokeBorder(.white.opacity(0.15))
+                    .overlay {
+                        Text(key.label)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(rgb.isLight ? .black : .white)
+                    }
+                    .frame(width: rect.width, height: rect.height)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { model.paint(key); model.endStroke() }
+                    .offset(x: rect.minX, y: rect.minY)
+            }
+        }
+        .frame(width: Double(KeyLayout.width) * Self.scale + Self.margin * 2,
+               height: Double(KeyLayout.height) * Self.scale + Self.margin * 2, alignment: .topLeading)
+        .background(Color(white: 0.1), in: RoundedRectangle(cornerRadius: 12))
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 0)
+            .onChanged { drag in
+                paint(from: lastPoint ?? drag.location, to: drag.location)
+                lastPoint = drag.location
+            }
+            .onEnded { _ in
+                lastPoint = nil
+                model.endStroke()
+            })
+    }
+
+    /// Percorre o trecho entre dois eventos para um arrasto rápido não pular teclas.
+    private func paint(from start: CGPoint, to end: CGPoint) {
+        let steps = max(1, Int(hypot(end.x - start.x, end.y - start.y) / 8))
+        for step in 0...steps {
+            let t = Double(step) / Double(steps)
+            let point = CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t)
+            if let key = KeyLayout.ansi.first(where: { Self.rect($0).contains(point) }) { model.paint(key) }
+        }
+    }
+
+    private static func rect(_ key: Key) -> CGRect {
+        CGRect(x: Double(key.x) * scale + margin, y: Double(key.y) * scale + margin,
+               width: Double(key.width) * scale, height: Double(Key.height) * scale)
+            .insetBy(dx: -3.5, dy: -3.5)
+    }
+}
+
+private extension RGB {
+    var isLight: Bool { 0.299 * Double(red) + 0.587 * Double(green) + 0.114 * Double(blue) > 140 }
+}

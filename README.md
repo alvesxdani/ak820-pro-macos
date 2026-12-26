@@ -1,0 +1,35 @@
+# AK820 Pro para macOS
+
+Configurador nativo, em Swift, para o teclado Ajazz AK820 Pro ANSI (USB `0C45:800A`).
+Feito do zero a partir da análise do driver oficial para Windows. Não é um produto da AJAZZ.
+
+## O que faz
+
+- efeitos de luz, cor por tecla e desligar as luzes;
+- imagem ou GIF na tela;
+- relógio, suspensão e tempo de resposta das teclas.
+
+Funciona só pelo cabo USB. Remapeamento de teclas, macros e luz no ritmo da música ainda
+não existem. Atualização de firmware não será implementada.
+
+## Usar
+
+Requer macOS 14 ou mais novo e o Xcode.
+
+```sh
+./scripts/build-app.sh --install   # monta e copia para /Applications
+swift run AK820App                 # abre direto, durante o desenvolvimento
+swift run ak820                    # linha de comando
+swift test                         # não precisa do teclado
+```
+
+O app só grava no teclado quando você clica em Aplicar, Enviar ou Acertar relógio.
+
+## Código
+
+- `Sources/AK820Kit`: protocolo e comunicação USB
+- `Sources/AK820App`: interface em SwiftUI
+- `Sources/ak820`: linha de comando
+- `docs/PROTOCOLO.md`: formato dos pacotes e de onde veio cada informação
+
+`Sources/AK820App/Resources/oficial.gif` pertence à AJAZZ; remova antes de publicar o projeto.
