@@ -46,5 +46,3 @@ notarizado pela Apple, na primeira vez o macOS bloqueia a abertura; o arquivo
 - `Sources/ak820`: linha de comando
 - `Packaging/*.lproj`: textos em inglês e português; a chave é o texto em português do código
 - `docs/PROTOCOLO.md`: formato dos pacotes e de onde veio cada informação
-
-`Sources/AK820App/Resources/oficial.gif` pertence à AJAZZ; remova antes de publicar o projeto.
