@@ -29,6 +29,16 @@ O app existe em inglês e em português do Brasil. Ele usa o primeiro desses doi
 de idiomas do macOS, ou inglês se nenhum aparecer. Para trocar só nele, use Ajustes do Sistema > Geral > Idioma e Região > Aplicativos. A linha de comando e o app aberto com
 `swift run` ficam em português.
 
+## Compartilhar
+
+```sh
+./scripts/build-app.sh --dmg       # cria dist/AK820-Pro-<versão>.dmg
+```
+
+O DMG serve para Macs com Apple Silicon ou Intel e não inclui a animação da AJAZZ. Como o app não é
+notarizado pela Apple, na primeira vez o macOS bloqueia a abertura; o arquivo
+`Como abrir - How to open.txt`, que vai dentro do DMG, explica como liberar. Quem recebe não precisa do Xcode.
+
 ## Código
 
 - `Sources/AK820Kit`: protocolo e comunicação USB

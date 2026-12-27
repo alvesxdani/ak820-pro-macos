@@ -1,0 +1,24 @@
+PORTUGUÊS
+
+1. Arraste o AK820 Pro para a pasta Applications (Aplicativos).
+2. Abra o app. O macOS vai avisar que não pôde verificá-lo, porque ele não é
+   notarizado pela Apple. Feche o aviso sem mover o app para o Lixo.
+3. Vá em Ajustes do Sistema > Privacidade e Segurança, role até Segurança e
+   clique em Abrir Mesmo Assim. Isso só é necessário na primeira vez.
+4. Conecte o teclado pelo cabo USB, com a chave dele no modo com fio.
+
+Requer macOS 26 ou mais novo e o teclado Ajazz AK820 Pro ANSI.
+Este app não é um produto da AJAZZ.
+
+
+ENGLISH
+
+1. Drag AK820 Pro to the Applications folder.
+2. Open the app. macOS will say it couldn't verify it, because it isn't
+   notarized by Apple. Close the warning without moving the app to the Trash.
+3. Go to System Settings > Privacy & Security, scroll down to Security and
+   click Open Anyway. You only need to do this once.
+4. Connect the keyboard with the USB cable, with its switch in wired mode.
+
+Requires macOS 26 or later and the Ajazz AK820 Pro ANSI keyboard.
+This app is not an AJAZZ product.

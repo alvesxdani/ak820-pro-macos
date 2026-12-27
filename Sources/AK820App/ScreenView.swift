@@ -28,8 +28,10 @@ struct ScreenView: View {
         .toolbar {
             ToolbarItemGroup {
                 if model.isLoading { ProgressView().controlSize(.small) }
-                Button("Usar a oficial") { model.load(ScreenModel.officialAnimation) }
-                    .help("Abre a animação que vem no programa oficial")
+                if let official = ScreenModel.officialAnimation {
+                    Button("Usar a oficial") { model.load(official) }
+                        .help("Abre a animação que vem no programa oficial")
+                }
                 Button("Escolher arquivo…", systemImage: "photo.badge.plus") { isChoosing = true }
                     .labelStyle(.titleAndIcon)
             }

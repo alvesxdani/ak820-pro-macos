@@ -5,9 +5,10 @@ import os
 
 @MainActor @Observable
 final class ScreenModel {
-    /// No `.app` o GIF fica em Contents/Resources; com `swift run`, no pacote do SwiftPM.
-    static let officialAnimation = Bundle.main.url(forResource: "oficial", withExtension: "gif")
-        ?? Bundle.module.url(forResource: "oficial", withExtension: "gif")!
+    /// O GIF é da AJAZZ, por isso o `.app` do DMG não o traz (nil). Com `swift run`, vem do pacote do
+    /// SwiftPM; dentro de um `.app` esse pacote não existe e consultá-lo derrubaria o app.
+    static let officialAnimation = (Bundle.main.bundleURL.pathExtension == "app" ? Bundle.main : .module)
+        .url(forResource: "oficial", withExtension: "gif")
 
     private(set) var source: SourceImage?
     private(set) var fileName = ""
